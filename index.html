@@ -1,0 +1,557 @@
+<!--
+=======================================================================
+  CARDEX — PRE-LANDING CON GOOGLE SHEETS
+  -----------------------------------------------------------------------
+  PASOS PARA ACTIVAR:
+
+  PARTE 1 — GOOGLE SHEETS (hazlo primero):
+  1. Ve a sheets.google.com → crea una hoja nueva
+  2. Menú: Extensiones → Apps Script
+  3. Borra todo y pega el contenido de cardex-google-script.js
+  4. Guarda → Implementar → Nueva implementación
+  5. Tipo: Aplicación web
+  6. Ejecutar como: Yo
+  7. Quién accede: Cualquier persona
+  8. Clic "Implementar" → copia la URL generada
+
+  PARTE 2 — ESTE HTML:
+  1. Pega la URL copiada en GOOGLE_SCRIPT_URL abajo
+  2. Pon tus enlaces CPA y CPL
+  3. Pon tu número de WhatsApp
+  4. Sube este archivo a systeme.io como bloque HTML
+=======================================================================
+-->
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+.cdx { all:initial; font-family:'Nunito',sans-serif; display:block; }
+.cdx *, .cdx *::before, .cdx *::after {
+  box-sizing:border-box; margin:0; padding:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.cdx {
+  background:#F0F4FA; min-height:100vh; width:100%;
+  display:flex; flex-direction:column; align-items:center;
+  padding-bottom:80px; position:relative; overflow-x:hidden;
+}
+.cdx-topband {
+  position:absolute; top:0; left:0; right:0; height:300px;
+  background:linear-gradient(160deg,#1A3A6B 0%,#0F2347 100%);
+  z-index:0;
+}
+.cdx-inner {
+  position:relative; z-index:1; width:100%;
+  max-width:460px; padding:0 16px;
+}
+/* LANG */
+.cdx-lang { display:flex; justify-content:flex-end; padding:16px 0 0; gap:6px; }
+.cdx-lbtn {
+  background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4);
+  color:#fff; padding:5px 14px; border-radius:20px; font-size:12px;
+  font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer; transition:all .2s;
+}
+.cdx-lbtn.on { background:#fff; color:#0F2347; border-color:#fff; }
+/* HEADER */
+.cdx-hdr { text-align:center; padding:20px 0 28px; }
+.cdx-logo {
+  font-size:14px; font-weight:900; color:rgba(255,255,255,0.9);
+  letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:14px;
+}
+.cdx-hdr h1 { font-size:21px; font-weight:900; line-height:1.3; color:#fff; margin-bottom:10px; }
+.cdx-hdr p  { color:rgba(255,255,255,0.82); font-size:14px; line-height:1.55; max-width:320px; margin:0 auto; }
+/* CARD */
+.cdx-card {
+  background:#fff; border-radius:22px;
+  box-shadow:0 8px 36px rgba(26,58,107,0.15);
+  padding:26px 22px 22px; margin-bottom:16px;
+}
+/* PROGRESS */
+.cdx-prog { margin-bottom:24px; }
+.cdx-plbls { display:flex; justify-content:space-between; margin-bottom:8px; gap:4px; }
+.cdx-pl { flex:1; text-align:center; font-size:11px; color:#9AAAC2; font-weight:700; white-space:nowrap; transition:color .3s; }
+.cdx-pl.on   { color:#1A3A6B; }
+.cdx-pl.done { color:#B0C4E8; }
+.cdx-ptrack  { height:5px; background:#D6E2F5; border-radius:5px; overflow:hidden; }
+.cdx-pfill   { height:100%; background:linear-gradient(90deg,#B0C4E8,#1A3A6B); border-radius:5px; transition:width .4s ease; width:33%; }
+/* STEPS */
+.cdx-step    { display:none; }
+.cdx-step.on { display:block; }
+.cdx-snum { font-size:11px; color:#7A90B0; letter-spacing:1px; text-transform:uppercase; font-weight:700; margin-bottom:8px; display:block; }
+.cdx-sq   { font-size:17px; font-weight:800; line-height:1.4; color:#0F1D35; margin-bottom:6px; display:block; }
+.cdx-hint { font-size:13px; color:#5A6E8C; line-height:1.55; margin-bottom:18px; display:block; }
+/* INPUTS */
+.cdx-fg { display:flex; flex-direction:column; gap:6px; }
+.cdx-fl { font-size:11px; color:#7A90B0; font-weight:700; text-transform:uppercase; letter-spacing:.6px; display:block; }
+.cdx-fi {
+  background:#F4F7FC; border:2px solid #C8D6EE; border-radius:11px;
+  padding:14px 16px; font-size:16px; color:#0F1D35; font-weight:600;
+  width:100%; outline:none; transition:border-color .2s,box-shadow .2s;
+  font-family:'Nunito',sans-serif; display:block;
+}
+.cdx-fi:focus { border-color:#1A3A6B; box-shadow:0 0 0 3px rgba(26,58,107,0.1); }
+.cdx-fi::placeholder { color:#A8BEDC; }
+.cdx-prow { display:flex; }
+.cdx-pfx {
+  background:#EAF0FB; border:2px solid #C8D6EE; border-right:none;
+  border-radius:11px 0 0 11px; padding:0 13px;
+  display:flex; align-items:center; font-size:15px; font-weight:800;
+  color:#0F2347; white-space:nowrap; flex-shrink:0; font-family:'Nunito',sans-serif;
+}
+.cdx-prow .cdx-fi { border-radius:0 11px 11px 0; border-left:none; }
+/* RADIO */
+.cdx-ropts { display:flex; flex-direction:column; gap:10px; }
+.cdx-ropt {
+  display:flex; align-items:flex-start; gap:13px;
+  background:#F4F7FC; border:2px solid #C8D6EE; border-radius:11px;
+  padding:15px; cursor:pointer; transition:all .2s;
+  text-align:left; width:100%; font-family:'Nunito',sans-serif;
+}
+.cdx-ropt:hover { border-color:#9DB8E0; background:#EAF0FB; }
+.cdx-ropt.on    { border-color:#1A3A6B; background:#EAF0FB; }
+.cdx-circ {
+  width:20px; height:20px; border-radius:50%; border:2px solid #9AAAC2;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:1px; transition:all .2s;
+}
+.cdx-ropt.on .cdx-circ { border-color:#1A3A6B; background:#1A3A6B; }
+.cdx-dot { width:8px; height:8px; border-radius:50%; background:#fff; display:none; }
+.cdx-ropt.on .cdx-dot { display:block; }
+.cdx-rtxt { flex:1; }
+.cdx-rtit { font-size:14px; font-weight:700; color:#0F1D35; line-height:1.35; display:block; margin-bottom:2px; }
+.cdx-rsub { font-size:12px; color:#5A6E8C; display:block; line-height:1.4; }
+.cdx-note {
+  background:#EAF0FB; border:1px solid #B0C4E8; border-radius:10px;
+  padding:11px 14px; font-size:12px; color:#1A3A6B; font-weight:600;
+  line-height:1.5; margin-top:14px; text-align:center; display:block;
+}
+/* BOTONES */
+.cdx-btn {
+  margin-top:18px; width:100%; background:#1A3A6B; color:#fff;
+  font-family:'Nunito',sans-serif; font-size:15px; font-weight:800;
+  border:none; border-radius:11px; padding:15px; cursor:pointer;
+  transition:all .2s; box-shadow:0 4px 18px rgba(26,58,107,0.28);
+  display:flex; align-items:center; justify-content:center; gap:6px; letter-spacing:.2px;
+}
+.cdx-btn:disabled { opacity:.38; cursor:not-allowed; box-shadow:none; }
+.cdx-btn:not(:disabled):active { transform:scale(.97); }
+.cdx-back {
+  margin-top:10px; width:100%; background:transparent; color:#7A90B0;
+  font-family:'Nunito',sans-serif; font-size:14px; font-weight:700;
+  border:2px solid #D6E2F5; border-radius:11px; padding:11px; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; justify-content:center; gap:5px;
+}
+.cdx-back:hover { border-color:#9AAAC2; color:#0F1D35; }
+/* RESULTADO */
+.cdx-res     { display:none; text-align:center; }
+.cdx-res.on  { display:block; }
+.cdx-check {
+  width:70px; height:70px; background:#EAF0FB; border-radius:50%;
+  border:3px solid #B0C4E8; display:flex; align-items:center;
+  justify-content:center; margin:0 auto 18px;
+}
+.cdx-check svg { width:34px; height:34px; stroke:#1A3A6B; stroke-width:2.5; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.cdx-rtitle { font-size:22px; font-weight:900; color:#0F1D35; margin-bottom:10px; display:block; }
+.cdx-rsubt  { color:#5A6E8C; font-size:14px; line-height:1.6; margin-bottom:24px; display:block; }
+.cdx-rname  { color:#1A3A6B; font-weight:800; }
+.cdx-rbtn {
+  display:block; background:#1A3A6B; color:#fff;
+  font-family:'Nunito',sans-serif; font-size:16px; font-weight:800;
+  border-radius:11px; padding:17px; text-decoration:none;
+  box-shadow:0 4px 20px rgba(26,58,107,0.3); transition:all .2s;
+  letter-spacing:.2px; text-align:center;
+}
+.cdx-rbtn:active { transform:scale(.97); }
+.cdx-trust { display:flex; justify-content:center; gap:16px; margin-top:20px; flex-wrap:wrap; }
+.cdx-ti { display:flex; align-items:center; gap:5px; font-size:11px; color:#7A90B0; font-weight:700; }
+.cdx-td { width:5px; height:5px; border-radius:50%; background:#B0C4E8; }
+/* FOOTER */
+.cdx-foot { text-align:center; margin-top:18px; color:#A8BEDC; font-size:10px; line-height:1.9; display:block; }
+/* LOADING */
+.cdx-ov {
+  display:none; position:fixed; inset:0; background:#fff; z-index:99999;
+  flex-direction:column; align-items:center; justify-content:center;
+  padding:32px; font-family:'Nunito',sans-serif;
+}
+.cdx-ov.on { display:flex; }
+.cdx-ov-logo { font-size:16px; font-weight:900; color:#1A3A6B; letter-spacing:2px; text-transform:uppercase; margin-bottom:38px; }
+.cdx-ov-steps { width:100%; max-width:290px; display:flex; flex-direction:column; gap:16px; margin-bottom:34px; }
+.cdx-ov-s { display:flex; align-items:center; gap:12px; opacity:.28; transition:opacity .4s; }
+.cdx-ov-s.on { opacity:1; }
+.cdx-ov-i {
+  width:30px; height:30px; border-radius:50%; background:#EAF0FB;
+  border:2px solid #B0C4E8; display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; color:#1A3A6B; flex-shrink:0; transition:all .4s;
+}
+.cdx-ov-s.on .cdx-ov-i { background:#1A3A6B; border-color:#1A3A6B; color:#fff; }
+.cdx-ov-t { font-size:13px; color:#7A90B0; font-weight:600; transition:color .4s; }
+.cdx-ov-s.on .cdx-ov-t { color:#0F1D35; }
+.cdx-spin { width:40px; height:40px; border:3px solid #D6E2F5; border-top-color:#1A3A6B; border-radius:50%; animation:cdxSpin .7s linear infinite; }
+@keyframes cdxSpin { to{transform:rotate(360deg);} }
+.cdx-ov-msg { font-size:13px; color:#1A3A6B; font-weight:700; margin-top:16px; animation:cdxPulse 1.2s ease infinite; }
+@keyframes cdxPulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+/* WHATSAPP */
+.cdx-wa { position:fixed; bottom:22px; right:18px; z-index:9998; display:flex; align-items:center; gap:10px; }
+.cdx-wal { background:#fff; color:#0F1D35; font-size:12px; font-weight:700; padding:7px 13px; border-radius:20px; box-shadow:0 2px 12px rgba(0,0,0,0.13); white-space:nowrap; font-family:'Nunito',sans-serif; }
+.cdx-wab { width:52px; height:52px; background:#25D366; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(37,211,102,0.42); text-decoration:none; flex-shrink:0; transition:transform .2s; }
+.cdx-wab:active { transform:scale(.92); }
+.cdx-wab svg { width:27px; height:27px; fill:#fff; }
+</style>
+
+<!-- LOADING -->
+<div class="cdx-ov" id="cdxOv">
+  <div class="cdx-ov-logo">Cardex</div>
+  <div class="cdx-ov-steps">
+    <div class="cdx-ov-s" id="cdxOs1"><div class="cdx-ov-i">1</div><div class="cdx-ov-t" id="cdxOt1">Проверка данных...</div></div>
+    <div class="cdx-ov-s" id="cdxOs2"><div class="cdx-ov-i">2</div><div class="cdx-ov-t" id="cdxOt2">Анализ профиля...</div></div>
+    <div class="cdx-ov-s" id="cdxOs3"><div class="cdx-ov-i">3</div><div class="cdx-ov-t" id="cdxOt3">Подбор предложений...</div></div>
+  </div>
+  <div class="cdx-spin"></div>
+  <div class="cdx-ov-msg" id="cdxOmsg">Пожалуйста, подождите...</div>
+</div>
+
+<!-- WHATSAPP — *** reemplaza el número *** -->
+<div class="cdx-wa">
+  <div class="cdx-wal" id="cdxWal">Есть вопросы? Напишите нам</div>
+  <a class="cdx-wab" href="https://wa.me/AQUI_TU_NUMERO_WHATSAPP" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.5-1.75A13.93 13.93 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm0 25.5a11.44 11.44 0 01-5.83-1.6l-.42-.25-4.45 1.04 1.07-4.32-.28-.44A11.5 11.5 0 1116 27.5zm6.3-8.63c-.34-.17-2.02-1-2.34-1.11-.32-.11-.55-.17-.78.17-.23.34-.9 1.11-1.1 1.34-.2.23-.4.26-.74.09-.34-.17-1.44-.53-2.74-1.69a10.3 10.3 0 01-1.9-2.36c-.2-.34-.02-.52.15-.69.15-.15.34-.4.51-.6.17-.2.23-.34.34-.57.11-.23.06-.43-.03-.6-.09-.17-.78-1.88-1.07-2.57-.28-.67-.57-.58-.78-.59h-.67c-.23 0-.6.09-.91.43-.32.34-1.2 1.17-1.2 2.86s1.23 3.32 1.4 3.55c.17.23 2.42 3.7 5.87 5.19.82.35 1.46.56 1.96.72.82.26 1.57.22 2.16.13.66-.1 2.02-.83 2.3-1.62.29-.8.29-1.48.2-1.62-.08-.14-.3-.23-.65-.4z"/>
+    </svg>
+  </a>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="cdx">
+  <div class="cdx-topband"></div>
+  <div class="cdx-inner">
+
+    <div class="cdx-lang">
+      <button class="cdx-lbtn on" id="cdxBru" onclick="cdxSetLang('ru')">РУС</button>
+      <button class="cdx-lbtn"   id="cdxBkz" onclick="cdxSetLang('kz')">ҚАЗ</button>
+    </div>
+
+    <div class="cdx-hdr">
+      <span class="cdx-logo">Cardex</span>
+      <h1 id="cdxH1">Вы можете получить кредит в размере от 10 000 до 300 000 тенге.</h1>
+      <p  id="cdxSub">Чтобы получить доступ к кредиту, ответьте на эти 3 простых вопроса.</p>
+    </div>
+
+    <div class="cdx-card">
+
+      <div class="cdx-prog">
+        <div class="cdx-plbls">
+          <span class="cdx-pl on" id="cdxPl1">Шаг 1</span>
+          <span class="cdx-pl"   id="cdxPl2">Шаг 2</span>
+          <span class="cdx-pl"   id="cdxPl3">Шаг 3</span>
+        </div>
+        <div class="cdx-ptrack"><div class="cdx-pfill" id="cdxPfill"></div></div>
+      </div>
+
+      <!-- PASO 1: NOMBRE -->
+      <div class="cdx-step on" id="cdxS1">
+        <span class="cdx-snum" id="cdxN1">Вопрос 1 из 3</span>
+        <span class="cdx-sq"   id="cdxQ1">Как тебя зовут?</span>
+        <div class="cdx-fg">
+          <label class="cdx-fl" id="cdxL1">Имя</label>
+          <input class="cdx-fi" type="text" id="cdxName"
+            placeholder="Введите своё имя"
+            autocomplete="given-name"
+            oninput="cdxChkName()">
+        </div>
+        <button class="cdx-btn" id="cdxB1" onclick="cdxTo2()" disabled>
+          <span id="cdxBt1">Продолжить</span> ›
+        </button>
+      </div>
+
+      <!-- PASO 2: TELÉFONO -->
+      <div class="cdx-step" id="cdxS2">
+        <span class="cdx-snum" id="cdxN2">Вопрос 2 из 3</span>
+        <span class="cdx-sq"   id="cdxQ2">Какой у тебя номер телефона?</span>
+        <span class="cdx-hint" id="cdxH2">Один из наших консультантов будет сопровождать вашу заявку, чтобы гарантировать одобрение.</span>
+        <div class="cdx-fg">
+          <label class="cdx-fl" id="cdxL2">Мобильный номер</label>
+          <div class="cdx-prow">
+            <div class="cdx-pfx">+7</div>
+            <input class="cdx-fi" type="tel" id="cdxPhone"
+              placeholder="700 000 00 00"
+              inputmode="numeric"
+              oninput="cdxChkPhone()">
+          </div>
+        </div>
+        <button class="cdx-btn" id="cdxB2" onclick="cdxTo3()" disabled>
+          <span id="cdxBt2">Продолжить</span> ›
+        </button>
+        <button class="cdx-back" onclick="cdxBack(1)">‹ <span id="cdxBk2">Назад</span></button>
+      </div>
+
+      <!-- PASO 3: REPORTE -->
+      <div class="cdx-step" id="cdxS3">
+        <span class="cdx-snum" id="cdxN3">Вопрос 3 из 3</span>
+        <span class="cdx-sq"   id="cdxQ3">Есть ли у вас просроченные платежи или долги, зарегистрированные в кредитном бюро?</span>
+        <div class="cdx-ropts">
+          <button class="cdx-ropt" id="cdxRC" onclick="cdxPick('clean')">
+            <div class="cdx-circ"><div class="cdx-dot"></div></div>
+            <div class="cdx-rtxt">
+              <span class="cdx-rtit" id="cdxO1">Моя кредитная история чистая, долгов нет</span>
+            </div>
+          </button>
+          <button class="cdx-ropt" id="cdxRR" onclick="cdxPick('reported')">
+            <div class="cdx-circ"><div class="cdx-dot"></div></div>
+            <div class="cdx-rtxt">
+              <span class="cdx-rtit" id="cdxO2">У меня есть просроченные платежи / долги</span>
+              <span class="cdx-rsub" id="cdxO2s">Есть записи в базе данных кредитного бюро (ПКБ или ГКБ)</span>
+            </div>
+          </button>
+        </div>
+        <span class="cdx-note" id="cdxNote">Ваш ответ не повлияет на одобрение. У нас есть варианты для любого кредитного профиля.</span>
+        <button class="cdx-btn" id="cdxB3" onclick="cdxSubmit()" disabled>
+          <span id="cdxBt3">Продолжить</span> ›
+        </button>
+        <button class="cdx-back" onclick="cdxBack(2)">‹ <span id="cdxBk3">Назад</span></button>
+      </div>
+
+      <!-- RESULTADO -->
+      <div class="cdx-res" id="cdxRes">
+        <div class="cdx-check">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="cdx-rtitle" id="cdxRtit">Заявка готова!</span>
+        <span class="cdx-rsubt"  id="cdxRsubt"></span>
+        <a class="cdx-rbtn" id="cdxRbtn" href="#">Завершить мою заявку</a>
+        <div class="cdx-trust">
+          <div class="cdx-ti"><div class="cdx-td"></div><span id="cdxT1">Безопасно</span></div>
+          <div class="cdx-ti"><div class="cdx-td"></div><span id="cdxT2">Без справок</span></div>
+          <div class="cdx-ti"><div class="cdx-td"></div><span id="cdxT3">Лицензия АРРФР</span></div>
+        </div>
+      </div>
+
+    </div><!-- /card -->
+    <span class="cdx-foot" id="cdxFoot">© 2025 Cardex — Все права защищены</span>
+  </div>
+</div>
+
+<script>
+(function(){
+
+// ================================================================
+//  *** CONFIGURACIÓN — REEMPLAZA ESTOS 3 VALORES ***
+// ================================================================
+
+// *** 1. URL del Google Apps Script (la obtienes al implementar) ***
+var GOOGLE_SCRIPT_URL = 'AQUI_PEGA_LA_URL_DE_TU_GOOGLE_APPS_SCRIPT';
+
+// *** 2. Enlace CPA — personas SIN reportes en buró ***
+var URL_CPA = 'AQUI_VA_TU_ENLACE_CPA_SIN_REPORTE';
+
+// *** 3. Enlace CPL — personas CON reportes en buró ***
+var URL_CPL = 'AQUI_VA_TU_ENLACE_CPL_CON_REPORTE';
+
+// ================================================================
+//  TEXTOS BILINGÜE
+// ================================================================
+var TX = {
+  ru:{
+    h1:'Вы можете получить кредит в размере от 10 000 до 300 000 тенге.',
+    sub:'Чтобы получить доступ к кредиту, ответьте на эти 3 простых вопроса.',
+    pl:['Шаг 1','Шаг 2','Шаг 3'],
+    n1:'Вопрос 1 из 3', q1:'Как тебя зовут?', l1:'Имя',
+    ph1:'Введите своё имя', bt1:'Продолжить',
+    n2:'Вопрос 2 из 3', q2:'Какой у тебя номер телефона?',
+    h2:'Один из наших консультантов будет сопровождать вашу заявку, чтобы гарантировать одобрение.',
+    l2:'Мобильный номер', ph2:'700 000 00 00', bt2:'Продолжить',
+    n3:'Вопрос 3 из 3',
+    q3:'Есть ли у вас просроченные платежи или долги, зарегистрированные в кредитном бюро?',
+    o1:'Моя кредитная история чистая, долгов нет',
+    o2:'У меня есть просроченные платежи / долги',
+    o2s:'Есть записи в базе данных кредитного бюро (ПКБ или ГКБ)',
+    note:'Ваш ответ не повлияет на одобрение. У нас есть варианты для любого кредитного профиля.',
+    bt3:'Продолжить', bk:'Назад',
+    ols:['Проверка данных...','Анализ профиля...','Подбор предложений...'],
+    omsg:'Пожалуйста, подождите...',
+    rtit:'Заявка готова!', rbtn:'Завершить мою заявку',
+    rsub:', для вас подготовлено специальное предложение.',
+    t1:'Безопасно', t2:'Без справок', t3:'Лицензия АРРФР',
+    wa:'Есть вопросы? Напишите нам',
+    foot:'© 2025 Cardex — Все права защищены'
+  },
+  kz:{
+    h1:'Сіз 10 000-нан 300 000 теңгеге дейін несие ала аласыз.',
+    sub:'Несиеге қол жеткізу үшін осы 3 қарапайым сұраққа жауап беріңіз.',
+    pl:['1-қадам','2-қадам','3-қадам'],
+    n1:'1-сұрақ / 3', q1:'Сіздің атыңыз кім?', l1:'Аты',
+    ph1:'Атыңызды жазыңыз', bt1:'Жалғастыру',
+    n2:'2-сұрақ / 3', q2:'Телефон нөміріңіз қандай?',
+    h2:'Біздің кеңесшілеріміздің бірі өтінішіңіздің мақұлдануын қамтамасыз ету үшін бақылайды.',
+    l2:'Ұялы нөмір', ph2:'700 000 00 00', bt2:'Жалғастыру',
+    n3:'3-сұрақ / 3',
+    q3:'Несие тарихыңызға әсер ететін мерзімі өткен төлемдер немесе қарыздар бар ма?',
+    o1:'Менің несие тарихым таза, қарыздар жоқ',
+    o2:'Менде мерзімі өткен төлемдер / қарыздар бар',
+    o2s:'Несие бюросының дерекқорында жазбалар бар (ПКБ немесе МКБ)',
+    note:'Жауабыңыз мақұлдауға әсер етпейді. Барлық несиелік профиль үшін нұсқалар бар.',
+    bt3:'Жалғастыру', bk:'Артқа',
+    ols:['Деректерді тексеру...','Профильді талдау...','Ұсыныстарды іздеу...'],
+    omsg:'Күте тұрыңыз...',
+    rtit:'Өтініш дайын!', rbtn:'Өтінішімді аяқтау',
+    rsub:', сізге арнайы ұсыныс дайындалды.',
+    t1:'Қауіпсіз', t2:'Анықтамасыз', t3:'АРРФР лицензиясы',
+    wa:'Сұрақтарыңыз бар ма? Бізге жазыңыз',
+    foot:'© 2025 Cardex — Барлық құқықтар қорғалған'
+  }
+};
+
+// ================================================================
+//  ESTADO
+// ================================================================
+var lang  = 'ru';
+var vName = '';
+var vPhone= '';
+var pick  = null;
+var fbclid= '';
+
+// ================================================================
+//  SETLANG
+// ================================================================
+window.cdxSetLang = function(l){
+  lang = l;
+  var t = TX[l];
+  var map = {
+    cdxH1:t.h1, cdxSub:t.sub,
+    cdxPl1:t.pl[0], cdxPl2:t.pl[1], cdxPl3:t.pl[2],
+    cdxN1:t.n1, cdxQ1:t.q1, cdxL1:t.l1, cdxBt1:t.bt1,
+    cdxN2:t.n2, cdxQ2:t.q2, cdxH2:t.h2, cdxL2:t.l2, cdxBt2:t.bt2, cdxBk2:t.bk,
+    cdxN3:t.n3, cdxQ3:t.q3, cdxO1:t.o1, cdxO2:t.o2, cdxO2s:t.o2s,
+    cdxNote:t.note, cdxBt3:t.bt3, cdxBk3:t.bk,
+    cdxOt1:t.ols[0], cdxOt2:t.ols[1], cdxOt3:t.ols[2], cdxOmsg:t.omsg,
+    cdxT1:t.t1, cdxT2:t.t2, cdxT3:t.t3, cdxWal:t.wa, cdxFoot:t.foot
+  };
+  Object.keys(map).forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.textContent = map[id];
+  });
+  g('cdxName').placeholder  = t.ph1;
+  g('cdxPhone').placeholder = t.ph2;
+  g('cdxBru').classList.toggle('on', l==='ru');
+  g('cdxBkz').classList.toggle('on', l==='kz');
+  if(g('cdxRes').classList.contains('on')) cdxDraw();
+};
+
+// ================================================================
+//  VALIDACIONES
+// ================================================================
+window.cdxChkName  = function(){ g('cdxB1').disabled = g('cdxName').value.trim().length < 2; };
+window.cdxChkPhone = function(){ g('cdxB2').disabled = g('cdxPhone').value.trim().length < 1; };
+
+// ================================================================
+//  NAVEGACIÓN
+// ================================================================
+window.cdxTo2 = function(){ vName = g('cdxName').value.trim(); show(1,2); g('cdxPhone').focus(); };
+window.cdxTo3 = function(){ vPhone = '+7' + g('cdxPhone').value.trim(); show(2,3); };
+window.cdxBack = function(to){ show(to+1, to); };
+
+function show(from, to){
+  g('cdxS'+from).classList.remove('on');
+  g('cdxS'+to).classList.add('on');
+  prog(to);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function prog(step){
+  var w = {1:33, 2:66, 3:100};
+  g('cdxPfill').style.width = w[step]+'%';
+  [1,2,3].forEach(function(i){
+    var el = g('cdxPl'+i);
+    el.classList.remove('on','done');
+    if(i===step) el.classList.add('on');
+    else if(i<step) el.classList.add('done');
+  });
+}
+
+// ================================================================
+//  SELECCIÓN RADIO
+// ================================================================
+window.cdxPick = function(opt){
+  pick = opt;
+  g('cdxRC').classList.toggle('on', opt==='clean');
+  g('cdxRR').classList.toggle('on', opt==='reported');
+  g('cdxB3').disabled = false;
+};
+
+// ================================================================
+//  SUBMIT — envía a Google Sheets y redirige
+// ================================================================
+window.cdxSubmit = function(){
+  if(!pick) return;
+
+  // Mostrar loading
+  g('cdxOv').classList.add('on');
+  [1,2,3].forEach(function(i){
+    setTimeout(function(){ g('cdxOs'+i).classList.add('on'); }, 600+i*750);
+  });
+
+  // Enviar datos a Google Sheets
+  var payload = {
+    nombre  : vName,
+    telefono: vPhone,
+    perfil  : pick === 'clean' ? 'Sin reporte' : 'Con reporte',
+    oferta  : pick === 'clean' ? 'CPA' : 'CPL',
+    idioma  : lang === 'ru' ? 'Ruso' : 'Kazajo',
+    fbclid  : fbclid
+  };
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method : 'POST',
+    mode   : 'no-cors', // necesario para Google Apps Script
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify(payload)
+  }).catch(function(err){
+    console.warn('Google Sheets error:', err);
+    // Continúa aunque falle el envío
+  });
+
+  // Mostrar resultado a los 3s independientemente del fetch
+  setTimeout(function(){
+    g('cdxOv').classList.remove('on');
+    g('cdxS3').classList.remove('on');
+    g('cdxPfill').style.width = '100%';
+    g('cdxRes').classList.add('on');
+    cdxDraw();
+  }, 3000);
+};
+
+// ================================================================
+//  DIBUJAR RESULTADO Y REDIRIGIR
+// ================================================================
+function cdxDraw(){
+  var t   = TX[lang];
+  var fn  = vName.split(' ')[0] || vName;
+  var url = (pick==='clean') ? URL_CPA : URL_CPL;
+  var sep = url.indexOf('?') > -1 ? '&' : '?';
+  url += sep
+    + 'name='  + encodeURIComponent(vName)
+    + '&phone='+ encodeURIComponent(vPhone)
+    + '&perfil='+ encodeURIComponent(pick)
+    + (fbclid ? '&fbclid='+encodeURIComponent(fbclid) : '');
+
+  g('cdxRtit').textContent = t.rtit;
+  g('cdxRsubt').innerHTML  = '<span class="cdx-rname">'+fn+'</span>'+t.rsub;
+  var btn = g('cdxRbtn');
+  btn.textContent = t.rbtn;
+  btn.href = url;
+
+  // Redirección automática a los 2s
+  setTimeout(function(){ window.location.href = url; }, 2000);
+}
+
+// ================================================================
+//  HELPERS
+// ================================================================
+function g(id){ return document.getElementById(id); }
+
+// Capturar fbclid de Facebook Ads
+(function(){
+  var p = new URLSearchParams(window.location.search);
+  fbclid = p.get('fbclid') || '';
+})();
+
+})();
+</script>
